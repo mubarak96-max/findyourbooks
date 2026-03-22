@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-border: hsl(215 16% 90%);
+  --color-input: hsl(215 16% 90%);
+  --color-ring: hsl(243 75% 59%);
+  --color-background: hsl(210 20% 98%);
+  --color-foreground: hsl(215 25% 10%);
+
+  --color-primary: hsl(243 75% 59%);
+  --color-primary-foreground: hsl(0 0% 100%);
+
+  --color-secondary: hsl(215 19% 94%);
+  --color-secondary-foreground: hsl(215 25% 10%);
+
+  --color-destructive: hsl(0 84% 60%);
+  --color-destructive-foreground: hsl(0 0% 98%);
+
+  --color-muted: hsl(215 19% 94%);
+  --color-muted-foreground: hsl(215 16% 47%);
+
+  --color-accent: hsl(243 75% 59%);
+  --color-accent-foreground: hsl(215 25% 10%);
+
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(215 25% 10%);
+
+  --radius-lg: 1.5rem;
+  --radius-md: 1rem;
+  --radius-sm: 0.5rem;
+
+  --animate-fade-in: fadeIn 0.4s ease-out forwards;
+  --animate-slide-up: slideUp 0.6s cubic-bezier(0, 0, 0.2, 1) forwards;
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes slideUp {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    @apply selection:bg-indigo-100 selection:text-indigo-900;
+  }
+}
+
+@utility glass {
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+@utility glass-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    transform: translateY(-2px);
+  }
+}
+
+@utility text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(to bottom right, var(--color-foreground), #64748b);
+}
+
+@utility text-gradient-primary {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(to right, var(--color-primary), #6366f1);
+}
+
