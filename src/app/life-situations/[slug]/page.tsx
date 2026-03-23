@@ -10,9 +10,33 @@ interface SituationPageProps {
 
 
 async function getBooksBySituation(situationSlug: string): Promise<Book[]> {
-  const sitName = situationSlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  const snapshot = await adminDb.collection('books').where('lifeSituations', 'array-contains', sitName).get();
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  // Fetch all books and filter locally for case-insensitive matching
+  const snapshot = await adminDb.collection('books').get();
+  const allBooks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  
+  return allBooks.filter(book => 
+    book.lifeSituations?.some(sit => 
+      sit.toLowerCase().replace(/\s+/g, '-') === situationSlug
+    )
+  );
+}
+
+export async function generateStaticParams() {
+  const snapshot = await adminDb.collection('books').get();
+  const situations = new Set<string>();
+  
+  snapshot.docs.forEach(doc => {
+    const bookSituations = doc.data().lifeSituations as string[];
+    if (bookSituations) {
+      bookSituations.forEach(sit => {
+        situations.add(sit.toLowerCase().replace(/\s+/g, '-'));
+      });
+    }
+  });
+
+  return Array.from(situations).map(slug => ({
+    slug,
+  }));
 }
 
 export default async function SituationPage({ params }: SituationPageProps) {
@@ -21,7 +45,7 @@ export default async function SituationPage({ params }: SituationPageProps) {
   const sitName = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16">
+    <div className="max-w-7xl mx-auto px-4 pt-4 pb-16">
       <header className="mb-12">
         <h1 className="text-4xl font-bold text-slate-900 mb-4 capitalize">
           Books for <span className="text-indigo-600">{sitName}</span>

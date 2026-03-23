@@ -5,12 +5,13 @@ import { Book } from "@/types/database";
 import { generateFullBook, generateCustomPage } from "@/lib/openrouter";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { generateSlug, serializeData } from "@/lib/utils";
 
 export async function createBook(data: Partial<Book>) {
   if (!adminDb) throw new Error("Firebase not initialized");
   
-  const slug = data.slug || data.title?.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  if (!slug) throw new Error("Book title is required to generate a slug");
+  const slug = data.slug || generateSlug(data.title || '', data.author);
+  if (!slug) throw new Error("Could not generate a slug for this book");
 
   const docRef = adminDb.collection('books').doc(slug);
   const doc = await docRef.get();
@@ -133,7 +134,8 @@ export async function autoCreateBook(bookTitle: string) {
   const profile = await generateFullBookProfile(bookTitle);
   if (!adminDb) throw new Error("Firebase not initialized");
   
-  const slug = profile.slug || bookTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  // Standardize the slug: Title + Author
+  const slug = generateSlug(profile.title, profile.author);
   
   const docRef = adminDb.collection('books').doc(slug);
   const doc = await docRef.get();
@@ -150,17 +152,20 @@ export async function autoCreateBook(bookTitle: string) {
     avgRating: profile.avgRating || 0,
     readingTime: profile.reading_time,
     audiobookLength: profile.audiobook_length,
-    genre: profile.genre,
-    themes: profile.themes,
-    moods: profile.moods,
-    lifeSituations: profile.life_situations,
+    genre: profile.genre.map(g => g.toLowerCase()),
+    themes: profile.themes.map(t => t.toLowerCase()),
+    moods: profile.moods.map(m => m.toLowerCase()),
+    lifeSituations: profile.life_situations.map(ls => ls.toLowerCase()),
     endingType: profile.ending_type,
     difficulty: profile.difficulty,
-    triggerWarnings: profile.trigger_warnings,
+    triggerWarnings: profile.trigger_warnings.map(tw => tw.toLowerCase()),
     formatSuitability: profile.format_suitability,
     similarBookSlugs: profile.similar_book_slugs,
     quotes: profile.quotes,
+    takeaways: profile.takeaways || [],
     description: profile.description,
+    summary: profile.summary || '',
+    summaryTakeaways: profile.summary_takeaways || [],
     aiInsights: {
       whyItFits: profile.why_it_fits,
       antiRecommendation: profile.anti_recommendation,
@@ -239,6 +244,7 @@ export async function autoCreateCustomPage(topic: string, templateType: any, boo
     templateType: profile.templateType,
     bookSlugs: profile.bookSlugs || [],
     editorialVerdict: profile.editorialVerdict,
+    comparisonData: profile.comparisonData || null,
     createdAt: new Date(),
     updatedAt: new Date(),
   });

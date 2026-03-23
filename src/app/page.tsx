@@ -29,17 +29,17 @@ export default async function Home() {
   const books = await getFeaturedBooks();
 
   return (
-    <div className="flex flex-col gap-16 pb-12">
+    <div className="flex flex-col gap-6 pb-12">
       {/* Hero Section */}
-      <section className="relative pt-20 pb-16 md:pt-32 md:pb-24 flex flex-col items-center text-center animate-fade-in">
+      <section className="relative pt-6 pb-12 md:pt-12 md:pb-20 flex flex-col items-center text-center animate-fade-in">
 
 
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 max-w-4xl bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+        <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-6 max-w-4xl text-slate-900 mx-auto">
           Discover books by <br className="hidden md:block" />
           <span className="text-indigo-600">human intent</span>
         </h1>
 
-        <p className="text-xl text-slate-600 mb-10 max-w-2xl px-4">
+        <p className="text-lg text-slate-600 mb-10 max-w-2xl px-4 mx-auto">
           Moods, life situations, and themes. Find your next transformative read with AI-powered insights that understand <strong>why</strong> a book fits you.
         </p>
 
@@ -58,7 +58,7 @@ export default async function Home() {
       <section className="max-w-7xl mx-auto px-4 w-full animate-slide-up" style={{ animationDelay: "0.2s" }}>
         <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Featured Reads</h2>
+            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Featured Reads</h2>
             <p className="text-slate-500 mt-2">Books chosen for their depth and resonance.</p>
           </div>
           <Link href="/books" className="text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1 group">
@@ -85,10 +85,10 @@ export default async function Home() {
       {/* Programmatic Silos Teaser */}
       <section className="bg-white py-16 rounded-[2.5rem] mx-4 border border-slate-200 shadow-sm relative overflow-hidden group">
         <div className="max-w-4xl mx-auto text-center px-4 relative z-10">
-          <h2 className="text-3xl font-black text-slate-900 mb-8 tracking-tight">Focus your search</h2>
+          <h2 className="text-xl font-bold text-slate-900 mb-8 tracking-tight">Focus your search</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {['Burnout', 'Finding Purpose', 'Overthinking', 'Quick Reflection'].map(mood => (
-              <div key={mood} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/50 transition-all cursor-pointer group/item">
+              <div key={mood} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/50 transition-all cursor-pointer group/item text-center">
                 <p className="text-sm font-bold text-slate-600 group-hover/item:text-indigo-600">{mood}</p>
               </div>
             ))}

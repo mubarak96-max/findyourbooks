@@ -40,6 +40,8 @@ export default function BookForm({ initialData, categories, isEdit }: BookFormPr
     coverImageUrl: '',
     avgRating: 0,
     affiliateLinks: { amazon: '', bookshop: '', audible: '' },
+    summary: '',
+    summaryTakeaways: [],
     aiInsights: undefined
   });
 
@@ -49,7 +51,7 @@ export default function BookForm({ initialData, categories, isEdit }: BookFormPr
     setFormData(prev => ({ ...prev, [name]: numberFields.includes(name) ? Number(value) : value }));
   };
 
-  const handleArrayChange = (e: React.ChangeEvent<HTMLInputElement>, field: keyof Book) => {
+  const handleArrayChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, field: keyof Book) => {
     const value = e.target.value;
     const arrayValues = value.split(',').map(s => s.trim()).filter(Boolean);
     setFormData(prev => ({ ...prev, [field]: arrayValues }));
@@ -244,6 +246,28 @@ export default function BookForm({ initialData, categories, isEdit }: BookFormPr
           <div>
             <label className="block text-sm font-semibold text-slate-500 mb-1">Description *</label>
             <textarea required name="description" value={formData.description} onChange={handleChange} rows={4} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none resize-none" />
+          </div>
+
+          <div className="pt-6 border-t border-slate-100 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-indigo-500" />
+              Dedicated Summary Page
+            </h3>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">3-5 Line Summary</label>
+              <textarea name="summary" value={formData.summary || ''} onChange={handleChange} rows={3} className="w-full bg-indigo-50/30 border border-indigo-100 rounded-lg px-4 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none resize-none" placeholder="A punchy summary of the book's core argument..." />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Extended Takeaways (7-10, comma separated)</label>
+              <textarea 
+                value={formData.summaryTakeaways?.join(', ') || ''} 
+                onChange={(e) => handleArrayChange(e, 'summaryTakeaways')} 
+                rows={3} 
+                className="w-full bg-indigo-50/30 border border-indigo-100 rounded-lg px-4 py-2 text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none resize-none" 
+                placeholder="Key insight 1, Key insight 2, ..." 
+              />
+              <p className="text-[10px] text-slate-400 mt-1">These will appear on the dedicated /summary page.</p>
+            </div>
           </div>
         </div>
 

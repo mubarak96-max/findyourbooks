@@ -1,7 +1,7 @@
 import { adminDb } from "@/lib/firebase-admin";
 import { Book } from "@/types/database";
 import { notFound } from "next/navigation";
-import { BookOpen, Clock, Tag, AlertCircle, Quote, Star, AlertTriangle } from "lucide-react";
+import { BookOpen, Clock, Tag, AlertCircle, Quote, Star, AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import BookCard from "@/components/BookCard";
 
@@ -35,7 +35,7 @@ export default async function BookPage({ params }: BookPageProps) {
   const similarBooks = await getSimilarBooks(book.similarBookSlugs);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-12">
+    <div className="max-w-7xl mx-auto px-4 pt-4 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-12">
@@ -52,9 +52,9 @@ export default async function BookPage({ params }: BookPageProps) {
                 <span className="mx-2">/</span>
                 <span className="text-slate-900">{book.title}</span>
               </nav>
-              <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-2">{book.title}</h1>
+              <h1 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 leading-tight">{book.title}</h1>
               <div className="flex items-center gap-4 mb-6">
-                <p className="text-xl text-slate-600 italic">by {book.author}</p>
+                <p className="text-sm text-slate-600 font-medium italic">by {book.author}</p>
                 {book.avgRating ? (
                   <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-3 py-1 rounded-full">
                     <Star className="w-5 h-5 fill-amber-500" />
@@ -86,155 +86,192 @@ export default async function BookPage({ params }: BookPageProps) {
             </div>
           </div>
 
-          {/* Quick Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Reading Time</p>
-              <div className="flex items-center gap-2 text-slate-900">
-                <Clock className="w-5 h-5 text-indigo-600" />
-                <span className="font-bold">{book.readingTime}h</span>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Pages</p>
-              <div className="flex items-center gap-2 text-slate-900">
-                <BookOpen className="w-5 h-5 text-indigo-600" />
-                <span className="font-bold">{book.pages}</span>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Difficulty</p>
-              <div className="flex items-center gap-2 text-slate-900">
-                <span className="font-bold capitalize">{book.difficulty}</span>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ending</p>
-              <div className="flex items-center gap-2 text-slate-900">
-                <span className="font-bold capitalize">{book.endingType}</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Description */}
+
+
+          {/* 1. About Book */}
           <section>
-            <h2 className="text-2xl font-bold text-slate-900 mb-4">The Essence</h2>
+            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">About This Book</h2>
             <div className="prose prose-slate max-w-none">
-              <p className="text-lg text-slate-700 leading-relaxed">{book.description}</p>
+              <div 
+                className="text-base text-slate-700 leading-relaxed font-medium"
+                dangerouslySetInnerHTML={{ __html: book.description }}
+              />
             </div>
           </section>
 
-          {/* AI Insights */}
-          {book.aiInsights && (
-            <section className="bg-indigo-600 rounded-[2rem] p-8 text-white shadow-xl shadow-indigo-200/50">
-              <div className="space-y-6">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-6 h-6" />
-                  <h2 className="text-2xl font-bold">Why It Fits</h2>
+          {/* 2. Best For & 3. Key Ideas */}
+          <div className="space-y-12">
+            {book.formatSuitability && book.formatSuitability.length > 0 && (
+              <section>
+                <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Best For</h2>
+                <div className="flex flex-wrap gap-2">
+                  {book.formatSuitability.map(format => (
+                    <span key={format} className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-black capitalize border border-emerald-100">
+                      {format}
+                    </span>
+                  ))}
                 </div>
-                <p className="text-xl font-medium leading-relaxed opacity-95">
+              </section>
+            )}
+
+            {book.takeaways && book.takeaways.length > 0 && (
+              <section className="bg-white p-8 md:p-12 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden">
+                <div className="relative z-10">
+                  <div className="flex items-center gap-3 mb-8">
+                    <div className="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-100">
+                      <CheckCircle2 className="w-6 h-6 text-white" />
+                    </div>
+                    <h2 className="text-lg font-bold text-slate-900 tracking-tight">5 Key Ideas & Takeaways</h2>
+                  </div>
+                  <div className="grid grid-cols-1 gap-6">
+                    {book.takeaways.map((takeaway, idx) => (
+                      <div key={idx} className="flex gap-6 items-start group">
+                        <span className="shrink-0 w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-sm font-black text-indigo-600 border border-slate-100 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
+                          {idx + 1}
+                        </span>
+                        <p className="text-sm md:text-base text-slate-600 leading-relaxed font-medium pt-0.5">
+                          {takeaway}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-10 flex justify-center">
+                    <Link 
+                      href={`/books/${book.slug}/summary`}
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold hover:bg-indigo-100 transition-all group border border-indigo-100"
+                    >
+                      <Sparkles className="w-4 h-4 text-indigo-500 group-hover:scale-110 transition-transform" />
+                      See Detailed Summary & 10 Key Takeaways
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* 4. Why You Should Read This Book */}
+          {book.aiInsights && (
+            <section className="bg-indigo-50 rounded-[2rem] p-8 md:p-10 border border-indigo-100 relative overflow-hidden">
+              <div className="relative z-10">
+                <div className="text-indigo-600 text-xs font-bold uppercase tracking-widest mb-4">
+                  Why you should read this book
+                </div>
+                <p className="text-base font-semibold leading-relaxed mb-6 text-slate-900">
                   {book.aiInsights.whyItFits}
                 </p>
                 {book.aiInsights.antiRecommendation && (
-                  <div className="bg-indigo-500/50 rounded-2xl p-6 border border-indigo-400/30">
-                    <div className="flex items-center gap-2 mb-3">
-                      <AlertCircle className="w-4 h-4" />
-                      <span className="text-xs font-black uppercase tracking-widest">Cautionary Note</span>
+                  <div className="bg-white/60 rounded-xl p-4 border border-indigo-100">
+                    <div className="flex items-center gap-2 mb-2 text-rose-500">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">Cautionary Note</span>
                     </div>
-                    <p className="text-sm font-medium leading-relaxed">{book.aiInsights.antiRecommendation}</p>
+                    <p className="text-xs font-medium leading-relaxed text-slate-600">{book.aiInsights.antiRecommendation}</p>
                   </div>
                 )}
               </div>
+              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-600/20 blur-[100px] rounded-full -mr-20 -mt-20" />
             </section>
           )}
 
+          {/* 5, 6, 7. Moods, Themes, Situations */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
+            <section>
+              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Book Moods</h2>
+              <div className="flex flex-wrap gap-2">
+                {book.moods.map(mood => (
+                   <Link key={mood} href={`/moods/${mood.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-bold hover:bg-indigo-100 transition-colors capitalize">{mood}</Link>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Book Themes</h2>
+              <div className="flex flex-wrap gap-2">
+                {book.themes.map(theme => (
+                   <Link key={theme} href={`/themes/${theme.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-bold hover:bg-slate-200 transition-colors capitalize">{theme}</Link>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Life Situations</h2>
+              <div className="flex flex-wrap gap-2">
+                {book.lifeSituations.map(sit => (
+                   <Link key={sit} href={`/life-situations/${sit.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-bold hover:bg-emerald-100 transition-colors capitalize">{sit}</Link>
+                ))}
+              </div>
+            </section>
+          </div>
 
           {/* Quotes */}
           {book.quotes && book.quotes.length > 0 && (
-            <section>
-              <h2 className="text-2xl font-bold text-slate-900 mb-6">Memorable Quotes</h2>
-              <div className="space-y-6">
+            <section className="pt-8">
+              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Memorable Quotes</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {book.quotes.map((quote, idx) => (
-                  <blockquote key={idx} className="relative p-6 bg-slate-50 rounded-2xl border-l-4 border-indigo-600">
-                    <Quote className="absolute top-4 right-4 w-8 h-8 text-slate-200" />
-                    <p className="text-lg text-slate-700 italic relative z-10">"{quote}"</p>
+                  <blockquote key={idx} className="relative p-8 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+                    <Quote className="absolute top-4 right-4 w-6 h-6 text-slate-100" />
+                    <p className="text-base text-slate-700 italic font-medium relative z-10">"{quote}"</p>
                   </blockquote>
                 ))}
               </div>
             </section>
           )}
+
+          <section className="pt-12 border-t border-slate-100">
+            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-8 text-center uppercase text-xs">Reading & Listening Estimates</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-indigo-500" />
+                  Reading Time
+                </h3>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-xl font-bold text-slate-900">{book.readingTime}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">Avg</p>
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-slate-700">{Math.round(book.readingTime * 1.4)}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">Slow</p>
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-slate-700">{Math.round(book.readingTime * 0.7)}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">Fast</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 className="text-sm font-bold text-slate-900 mb-6 flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-emerald-500" />
+                  Listening Time
+                </h3>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-xl font-bold text-slate-900">{book.audiobookLength || Math.round(book.readingTime * 1.2)}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">1.0x</p>
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-slate-700">{Math.round((book.audiobookLength || book.readingTime * 1.2) / 1.5)}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">1.5x</p>
+                  </div>
+                  <div>
+                    <p className="text-base font-bold text-slate-700">{Math.round((book.audiobookLength || book.readingTime * 1.2) / 2)}h</p>
+                    <p className="text-[10px] font-medium text-slate-400 uppercase">2.0x</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
         </div>
 
-        {/* Sidebar */}
-        <aside className="space-y-12">
-          {/* Metadata Tags */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Moods</h3>
-              <div className="flex flex-wrap gap-2">
-                {book.moods.map(mood => (
-                  <Link key={mood} href={`/moods/${mood.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
-                    {mood}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Themes</h3>
-              <div className="flex flex-wrap gap-2">
-                {book.themes.map(theme => (
-                  <Link key={theme} href={`/themes/${theme.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors">
-                    {theme}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Situations</h3>
-              <div className="flex flex-wrap gap-2">
-                {book.lifeSituations.map(sit => (
-                  <Link key={sit} href={`/life-situations/${sit.toLowerCase().replace(/\s+/g, '-')}`} className="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200 transition-colors">
-                    {sit}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Formats & Trigger Warnings */}
-            {book.formatSuitability && book.formatSuitability.length > 0 && (
-              <div>
-                <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Best For</h3>
-                <div className="flex flex-wrap gap-2">
-                  {book.formatSuitability.map(format => (
-                    <span key={format} className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-bold capitalize border border-emerald-100">
-                      {format}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            {book.triggerWarnings && book.triggerWarnings.length > 0 && (
-              <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <AlertTriangle className="w-4 h-4 text-rose-500" />
-                  <h3 className="text-sm font-bold text-rose-500 uppercase tracking-widest">Content Warnings</h3>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {book.triggerWarnings.map(tw => (
-                    <span key={tw} className="px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-sm font-medium border border-rose-100">
-                      {tw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Similar Books */}
-          {similarBooks.length > 0 && (
-            <div>
-              <h3 className="text-xl font-bold text-slate-900 mb-6 font-primary">Similar Reads</h3>
+        {/* Similar Books Sidebar - Optimized */}
+        <aside className="lg:col-span-1 space-y-8">
+           {similarBooks.length > 0 && (
+            <div className="sticky top-8">
+              <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Similar Reads</h3>
               <div className="space-y-6">
                 {similarBooks.map(similar => (
                   <BookCard key={similar.slug} book={similar} />

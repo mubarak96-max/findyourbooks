@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Script from "next/script";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["400", "500", "600", "700", "800", "900"] });
 
 export const metadata: Metadata = {
   title: "Book Intelligence Platform",
@@ -21,10 +21,10 @@ export default function RootLayout({
   return (
     <html lang="en">
 
-      <body className={`${inter.variable} font-sans antialiased min-h-screen flex flex-col pt-16`}>
+      <body className={`${montserrat.variable} font-sans antialiased min-h-screen flex flex-col pt-16`}>
         <Header />
 
-        <main className="flex-grow pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <main className="flex-grow pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
           {children}
         </main>
         <Footer />

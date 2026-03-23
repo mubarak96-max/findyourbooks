@@ -10,9 +10,33 @@ interface ThemePageProps {
 
 
 async function getBooksByTheme(themeSlug: string): Promise<Book[]> {
-  const themeName = themeSlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  const snapshot = await adminDb.collection('books').where('themes', 'array-contains', themeName).get();
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  // Fetch all books and filter locally for case-insensitive matching
+  const snapshot = await adminDb.collection('books').get();
+  const allBooks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  
+  return allBooks.filter(book => 
+    book.themes?.some(theme => 
+      theme.toLowerCase().replace(/\s+/g, '-') === themeSlug
+    )
+  );
+}
+
+export async function generateStaticParams() {
+  const snapshot = await adminDb.collection('books').get();
+  const themes = new Set<string>();
+  
+  snapshot.docs.forEach(doc => {
+    const bookThemes = doc.data().themes as string[];
+    if (bookThemes) {
+      bookThemes.forEach(theme => {
+        themes.add(theme.toLowerCase().replace(/\s+/g, '-'));
+      });
+    }
+  });
+
+  return Array.from(themes).map(slug => ({
+    slug,
+  }));
 }
 
 export default async function ThemePage({ params }: ThemePageProps) {
@@ -21,7 +45,7 @@ export default async function ThemePage({ params }: ThemePageProps) {
   const themeName = slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16">
+    <div className="max-w-7xl mx-auto px-4 pt-4 pb-16">
       <header className="mb-12">
         <h1 className="text-4xl font-bold text-slate-900 mb-4 capitalize">
           Exploring the theme of <span className="text-indigo-600">{themeName}</span>

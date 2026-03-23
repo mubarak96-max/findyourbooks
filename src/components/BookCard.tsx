@@ -32,7 +32,7 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
               </div>
               <p className="text-slate-500 text-sm line-clamp-1 mb-2">by {book.author}</p>
             </div>
-            
+
             <div className="flex items-center justify-between">
               {book.avgRating ? (
                 <div className="flex items-center gap-1 text-amber-500 text-sm font-bold">
@@ -64,8 +64,8 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
 
         <div className="flex flex-wrap gap-2">
           {book.moods.slice(0, 3).map((mood) => (
-            <Link 
-              key={mood} 
+            <Link
+              key={mood}
               href={`/moods/${mood.toLowerCase().replace(/\s+/g, '-')}`}
               className="text-[10px] font-bold px-2 py-1 bg-indigo-50 text-indigo-700 rounded-md uppercase tracking-tight hover:bg-indigo-100 transition-colors"
             >
@@ -79,13 +79,13 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
           )}
         </div>
       </div>
-      
+
       <div className="px-6 py-4 bg-slate-50 border-t border-slate-200">
-        <Link 
+        <Link
           href={`/books/${book.slug}`}
           className="w-full inline-flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
         >
-          Read Insights
+          View Book
         </Link>
       </div>
     </div>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: var(--font-montserrat);
   --color-border: hsl(215 16% 90%);
   --color-input: hsl(215 16% 90%);
   --color-ring: hsl(243 75% 59%);

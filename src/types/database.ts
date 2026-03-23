@@ -11,6 +11,14 @@ export interface CustomPage {
 
   bookSlugs: string[];
   editorialVerdict?: string;
+
+  // Structured comparison insights
+  comparisonData?: {
+    similarities: string[];
+    differences: string[];
+    verdict: string;
+  };
+
   createdAt?: any;
   updatedAt?: any;
 }
@@ -50,6 +58,9 @@ export interface Book {
   similarBookSlugs: string[];
   quotes: string[];
   description: string;
+  takeaways?: string[];
+  summary?: string;
+  summaryTakeaways?: string[];
   
   // Phase 2: Metadata & Monetization
   coverImageUrl?: string;

@@ -11,10 +11,33 @@ interface MoodPageProps {
 
 
 async function getBooksByMood(moodSlug: string): Promise<Book[]> {
-  // Simple slug to display name conversion for query
-  const moodName = moodSlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  const snapshot = await adminDb.collection('books').where('moods', 'array-contains', moodName).get();
-  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  // Fetch all books and filter locally for case-insensitive matching
+  const snapshot = await adminDb.collection('books').get();
+  const allBooks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Book[];
+  
+  return allBooks.filter(book => 
+    book.moods?.some(mood => 
+      mood.toLowerCase().replace(/\s+/g, '-') === moodSlug
+    )
+  );
+}
+
+export async function generateStaticParams() {
+  const snapshot = await adminDb.collection('books').get();
+  const moods = new Set<string>();
+  
+  snapshot.docs.forEach(doc => {
+    const bookMoods = doc.data().moods as string[];
+    if (bookMoods) {
+      bookMoods.forEach(mood => {
+        moods.add(mood.toLowerCase().replace(/\s+/g, '-'));
+      });
+    }
+  });
+
+  return Array.from(moods).map(slug => ({
+    slug,
+  }));
 }
 
 export default async function MoodPage({ params }: MoodPageProps) {
@@ -27,7 +50,7 @@ export default async function MoodPage({ params }: MoodPageProps) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16">
+    <div className="max-w-7xl mx-auto px-4 pt-4 pb-16">
       <header className="mb-12">
         <h1 className="text-4xl font-bold text-slate-900 mb-4 capitalize">
           Books for when you feel <span className="text-indigo-600">{moodName}</span>

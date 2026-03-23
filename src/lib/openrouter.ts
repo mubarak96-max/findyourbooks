@@ -28,9 +28,12 @@ export interface GeneratedBookResponse {
   format_suitability: FormatSuitability[];
   similar_book_slugs: string[];
   quotes: string[];
+  takeaways: string[];
   description: string;
   why_it_fits: string;
   anti_recommendation: string;
+  summary: string;
+  summary_takeaways: string[];
 }
 
 export async function generateFullBook(bookTitle: string, googleContext?: any): Promise<GeneratedBookResponse | null> {
@@ -61,13 +64,16 @@ Qualitative Data:
 - Format Suitability (list: bedtime | deep thinking | casual)
 
 Content:
-- Description (short summary)
+- Description (short, punchy 2-3 sentence teaser)
 - Quotes (3-5 key quotes from the book)
+- Takeaways (exactly 5 key actionable takeaways or insights from the book)
 - Similar Book Slugs (list of 3-5 similar book titles formatted as slugs)
 
 AI Insights:
-- Why It Fits: A personalized explanation of why someone would enjoy this book based on the moods/situations.
+- Why It Fits: A extremely concise (2-3 sentences) explanation of why someone should read this book.
 - Anti-Recommendation: Who should NOT read it and why.
+- Summary: A 3-5 line punchy summary of the book's core argument or narrative.
+- Summary Takeaways: A list of 7 to 10 more detailed key takeaways (distinct from the 5 basic ones).
 
 Your response MUST be valid JSON matching exactly this structure:
 {
@@ -87,9 +93,12 @@ Your response MUST be valid JSON matching exactly this structure:
   "format_suitability": [],
   "similar_book_slugs": [],
   "quotes": [],
+  "takeaways": [],
   "description": "",
   "why_it_fits": "",
-  "anti_recommendation": ""
+  "anti_recommendation": "",
+  "summary": "",
+  "summary_takeaways": []
 }
 Return ONLY the JSON. No markdown formatting, no code blocks, just the raw JSON object.`;
 
@@ -119,9 +128,14 @@ export interface GeneratedPageResponse {
   slug: string;
   title: string;
   metaDescription: string;
-  templateType: 'mood-list' | 'situation-list' | 'theme-list' | 'similarity-page' | 'curated-list';
+  templateType: 'mood-list' | 'situation-list' | 'theme-list' | 'similarity-page' | 'curated-list' | 'comparison' | 'alternatives';
   bookSlugs: string[];
   editorialVerdict: string;
+  comparisonData?: {
+    similarities: string[];
+    differences: string[];
+    verdict: string;
+  };
 }
 
 export async function generateCustomPage(topic: string, templateType: GeneratedPageResponse['templateType'], availableBooks: { slug: string, title: string, author: string }[]): Promise<GeneratedPageResponse | null> {
@@ -136,6 +150,15 @@ export async function generateCustomPage(topic: string, templateType: GeneratedP
     instructions = `This is a LIFE SITUATION list. Select books helpful for: ${topic}.`;
   } else if (templateType === 'theme-list') {
     instructions = `This is a THEME-BASED list. Select books exploring the theme: ${topic}.`;
+  } else if (templateType === 'comparison') {
+    instructions = `This is a DIRECT COMPARISON page. You MUST compare the books directly.
+    In the "comparisonData" field:
+    - similarities: List 3-4 bullet points of what they have in common.
+    - differences: List 3-4 bullet points of how they contrast.
+    - verdict: A sharp, punchy recommendation of ONLY 3-5 lines on which to choose and for whom.
+    The "editorialVerdict" (opening block) must also follow the 4-6 line limit.`;
+  } else if (templateType === 'alternatives') {
+    instructions = `This is a list of ALTERNATIVES to a specific book. Focus on books that capture the same essence or provide a similar experience to "${topic}".`;
   }
 
   const prompt = `Generate a precise custom SEO page for the book discovery platform on the topic: "${topic}".
@@ -147,7 +170,7 @@ CRITICAL RULES:
 ${instructions}
 
 Select relevant book "Slugs" from the list above.
-Write a powerful click-generating SEO title, a strong meta description, and a concise 1-to-2 paragraph editorial verdict in HTML format (use <p> and <strong>).
+Write a powerful click-generating SEO title, a strong meta description, and a concise editorial verdict of ONLY 4-6 lines in HTML format (use <p> and <strong>).
 
 Your response MUST be valid JSON matching this exact structure:
 {
@@ -156,7 +179,12 @@ Your response MUST be valid JSON matching this exact structure:
   "metaDescription": "",
   "templateType": "${templateType}",
   "bookSlugs": ["slug1", "slug2"],
-  "editorialVerdict": "<p>...</p>"
+  "editorialVerdict": "<p>...</p>",
+  "comparisonData": {
+    "similarities": ["bullet 1", "bullet 2"],
+    "differences": ["bullet 1", "bullet 2"],
+    "verdict": "Final word..."
+  }
 }
 Return ONLY JSON.`;
 
